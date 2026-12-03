@@ -6,7 +6,7 @@ from pathlib import Path
 from src.document_loader import load_documents
 
 
-def main() -> None:
+def main() -> None: 
     """Load local PDFs and display page statistics and a short preview."""
     logging.basicConfig(
         level=logging.INFO,

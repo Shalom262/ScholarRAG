@@ -1,0 +1,1 @@
+"""ScholarRAG application package."""

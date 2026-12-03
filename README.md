@@ -11,7 +11,7 @@ learning retrieval-augmented generation (RAG), LangChain, and LangGraph.
 - `data/raw/` - local source documents (ignored by Git)
 - `data/processed/` - generated data (ignored by Git)
 - `src/` - application package
-- `tests/` - reserved for application tests
+- `tests/` - offline unittest tests with temporary fixtures and mocks
 - `main.py` - application entry point
 - `requirements.txt` - Python dependencies
 
@@ -36,12 +36,33 @@ Use the existing virtual environment directly; activation is optional:
 .\.venv\Scripts\python.exe main.py
 ```
 
-Expected output:
+Place PDFs in `data/raw/`. The default strategy uses fixed character windows
+of 1000 characters with 200 characters of overlap. To select either strategy:
 
-```text
-ScholarRAG initialized successfully.
+```powershell
+.\.venv\Scripts\python.exe main.py --strategy fixed --chunk-size 1000 --chunk-overlap 200
+.\.venv\Scripts\python.exe main.py --strategy boundary --chunk-size 1000 --chunk-overlap 200
 ```
 
-The initial application uses only the Python standard library. No RAG
-functionality is implemented yet. Empty directories contain `.gitkeep` files
-so Git can preserve them.
+The application prints source, page, character, and chunk statistics plus a
+300-character first-chunk preview and metadata. It exports all chunks as a
+UTF-8 JSON array to `data/processed/chunks.json`, replacing the previous run.
+An empty successful ingestion writes `[]`. Indexed character totals include
+overlapping text. Paths are resolved relative to `main.py`.
+
+Chunk size must be positive; overlap must be non-negative and smaller than
+chunk size. The boundary strategy prefers paragraph, line, and whitespace
+breaks near each window's end while enforcing the maximum chunk size.
+
+PDF extraction uses `pypdf`; chunking and export use the standard library.
+Scanned PDFs require OCR, which is not implemented. Individual invalid PDFs
+are logged and skipped; summaries and exports contain successfully loaded
+pages only. Embeddings, vector databases, and LLM integration are not
+implemented. Raw and generated data are ignored by Git; `.gitkeep` files
+preserve empty directories.
+
+Run the offline tests:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
